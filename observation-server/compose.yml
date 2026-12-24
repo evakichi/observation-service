@@ -1,0 +1,46 @@
+services:
+  zabbix-server:
+    container_name: zabbix-server
+    hostname: zabbix-server
+    image: zabbix/zabbix-server-pgsql:8.0-ubuntu-latest
+    environment:
+      - TZ=${TZ}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - ZBX_SERVER_HOST=${ZBX_SERVER_HOST}
+      - PHP_TZ=${PHP_TZ}
+      - DB_SERVER_HOST=zabbix-postgres
+    ports:
+      - 10050:10050
+    restart: unless-stopped
+  zabbix-nginx:
+    hostname: zabbix-nginx
+    container_name: zabbix-nginx
+    image: zabbix/zabbix-web-nginx-pgsql:8.0-ubuntu-latest
+    environment:
+      - TZ=${TZ}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - ZBX_SERVER_HOST=${ZBX_SERVER_HOST}
+      - PHP_TZ=${PHP_TZ}
+      - DB_SERVER_HOST=zabbix-postgres
+    ports:
+      - 8080:8080
+    depends_on:
+      - zabbix-postgres
+      - zabbix-server
+    restart: unless-stopped
+  zabbix-postgres:
+    container_name: zabbix-postgres
+    hostname: zabbix-postgres
+    image: postgres:16-trixie
+    volumes:
+      - db-store:/var/lib/postgresql/data
+    environment:
+      - TZ=${TZ}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    restart: unless-stopped
+
+volumes:
+  db-store:
