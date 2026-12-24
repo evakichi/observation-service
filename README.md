@@ -1,2 +1,2 @@
-# observatin-service
+# observation-service
 For zabbix and prometheus
